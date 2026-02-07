@@ -5874,7 +5874,9 @@ func (c *CLI) startClaudeInTmux(binaryPath, tmuxSession, tmuxWindow, workDir, se
 
 	// Add prompt file if provided
 	if promptFile != "" {
-		claudeCmd += fmt.Sprintf(" --append-system-prompt-file %s", promptFile)
+		// Escape single quotes in initialMessage for shell safety
+		escapedMessage := strings.ReplaceAll(initialMessage, "'", "'\\''")
+		claudeCmd += fmt.Sprintf(" --append-system-prompt-file %s '%s'", promptFile, escapedMessage)
 	}
 
 	// Send command to tmux window
@@ -5897,16 +5899,16 @@ func (c *CLI) startClaudeInTmux(binaryPath, tmuxSession, tmuxWindow, workDir, se
 	}
 
 	// If there's an initial message, send it after Claude is ready
-	if initialMessage != "" {
-		// Wait a bit more for Claude to fully initialize
-		time.Sleep(1 * time.Second)
+	// if initialMessage != "" {
+	// 	// Wait a bit more for Claude to fully initialize
+	// 	time.Sleep(1 * time.Second)
 
-		// Send message using atomic method to avoid race conditions (issue #63)
-		// The atomic method sends text + Enter in a single exec call
-		if err := tmuxClient.SendKeysLiteralWithEnter(context.Background(), tmuxSession, tmuxWindow, initialMessage); err != nil {
-			return pid, fmt.Errorf("failed to send initial message to Claude: %w", err)
-		}
-	}
+	// 	// Send message using atomic method to avoid race conditions (issue #63)
+	// 	// The atomic method sends text + Enter in a single exec call
+	// 	if err := tmuxClient.SendKeysLiteralWithEnter(context.Background(), tmuxSession, tmuxWindow, initialMessage); err != nil {
+	// 		return pid, fmt.Errorf("failed to send initial message to Claude: %w", err)
+	// 	}
+	// }
 
 	return pid, nil
 }
