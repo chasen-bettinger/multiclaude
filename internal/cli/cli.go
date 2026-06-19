@@ -469,7 +469,7 @@ func (c *CLI) registerCommands() {
 	workerCmd.Subcommands["list"] = &Command{
 		Name:        "list",
 		Description: "List active workers",
-		Usage:       "multiclaude worker list [--repo <repo>]",
+		Usage:       "multiclaude worker list [--repo <repo>] [--json]",
 		Run:         c.listWorkers,
 	}
 
@@ -2355,6 +2355,15 @@ func (c *CLI) listWorkers(args []string) error {
 				workspace = agentMap
 			}
 		}
+	}
+
+	// --json: emit the rich worker list as machine-readable JSON and stop.
+	// Consumers (e.g. glab-tui) match workers to their work by parsing the
+	// full untruncated `task` text; the table view truncates it.
+	if flags["json"] == "true" {
+		encoder := json.NewEncoder(os.Stdout)
+		encoder.SetIndent("", "  ")
+		return encoder.Encode(workers)
 	}
 
 	// Show workspace first if it exists
